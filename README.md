@@ -123,49 +123,28 @@ pnpm test:e2e:ui
 
 > Note : Les tests e2e nécessitent que l'app backend et la base de données soient lancées.
 
-## Installation en production
+## Installation en production (Docker Compose)
 
-1. Cloner le dépôt GitHub dans le dossier souhaité sur le serveur
-2. S'assurer que la version de node installée est correcte (`cat .nvmrc` - `node -v`). S'assurer également que MariaDB est au moins en version 11.8
-3. Installer les dépendances du projet
+1. Copier `.env.prod.example` et renseigner les valeurs (ou via l'interface de gestion des variables d'environnement de votre hébergeur, le cas échéant)
+2. Construire et démarrer les services
    ```bash
-   pnpm install
+   docker compose -f compose.prod.yml --env-file .env.prod up -d --build
    ```
-4. Créer un fichier `.env` à partir du modèle `.env.default` pour le backend
+3. La base de données démarre vide. Exécuter les migrations puis créer un premier utilisateur :
    ```bash
-   cd apps/backend
-   cp .env.default .env
+   docker compose -f compose.prod.yml run --rm backend node dist/src/cli.js migrate
+   docker compose -f compose.prod.yml run --rm backend node dist/src/cli.js create-user
    ```
-5. Dans le fichier `.env` créé, renseigner
-   1. `NODE_ENV=production`
-   2. L'URL de l'application frontend dans la variable `FRONTEND_URL` (exemple : `FRONTEND_URL="https://live.24hisere.fr"`)
-   3. Les identifiants de connexion à la base de données dans les variables `DB_NAME`, `DB_USERNAME` et `DB_PASSWORD`
-6. Créer un fichier `.env.local` dans le dossier `apps/frontend` et y renseigner les variables `VITE_UMAMI_URL` et `VITE_UMAMI_WEBSITE_ID`
-7. Générer les builds de production
-   ```bash
-   pnpm build
-   ```
-8. Exécuter les migrations pour créer les tables dans la base de données
-   ```bash
-   pnpm backend migrate
-   ```
-   L'utilisateur doit avoir les permissions `CREATE`, `ALTER`, `DROP` et `INDEX`.
-9. Lancer l'application
-   ```bash
-   cd apps/backend
-   pm2 start /dist/src/main.js --name live.24hisere.fr-api
-   ```
-   Il est important de se positionner dans le répertoire racine du backend puis de lancer pm2 depuis ce répertoire, car pm2 lit le fichier `.env` situé à l'endroit où la commande est lancée.
+   Les autres commandes CLI (`update-user-password`, `anonymize-runners`, `seed-duv-runner-ids`, `import-passages-csv`) s'exécutent de la même façon.
 
 ### Mise à jour
 
-Pour mettre à jour l'application sur le serveur :
+```bash
+git pull
+docker compose -f compose.prod.yml --env-file .env.prod up -d --build
+docker compose -f compose.prod.yml run --rm backend node dist/src/cli.js migrate
+```
 
-1. Télécharger les changements avec `git pull`
-2. Installer les éventuelles nouvelles dépendances avec `pnpm install`
-3. Regénérer les builds de production avec `pnpm build`
-4. Exécuter les migrations de base de données avec `pnpm backend migrate`
-5. Relancer le backend
-   ```bash
-   pm2 restart live.24hisere.fr-api
-   ```
+### Tâche d'import des passages
+
+Le backend exécute en interne (pas de cron système à configurer) une tâche planifiée qui importe périodiquement les passages depuis les sources configurées (`IMPORT_PASSAGES_TASK_CRON`, voir `src/tasks/importPassages.service.ts`).

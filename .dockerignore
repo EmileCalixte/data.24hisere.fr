@@ -1,0 +1,21 @@
+**/node_modules
+**/dist
+**/.turbo
+.git
+.github
+.idea
+.husky
+
+.env
+.env.*
+
+# Local-only / generated
+apps/frontend/test-e2e/.auth
+apps/frontend/test-e2e/playwright-report
+apps/frontend/test-e2e/test-results
+apps/frontend/bundle-visualization.html
+apps/frontend/src/assets/licenses.json
+
+# Unrelated to the backend/frontend images
+sql
+static
