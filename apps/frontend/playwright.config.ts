@@ -18,6 +18,7 @@ export default defineConfig({
   outputDir: "./test-e2e/test-results",
   use: {
     baseURL: frontendUrl,
+    locale: "fr-FR",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
