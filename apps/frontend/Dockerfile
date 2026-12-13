@@ -8,6 +8,9 @@
 
 FROM node:22.21.0-alpine AS base
 RUN corepack enable
+# Without this, pnpm refuses some operations that would otherwise ask for
+# interactive confirmation, since there's no TTY here.
+ENV CI=true
 WORKDIR /app
 
 # ---- deps: install the frontend + its workspace dependencies ----
@@ -17,7 +20,7 @@ COPY apps/backend/package.json apps/backend/package.json
 COPY apps/frontend/package.json apps/frontend/package.json
 COPY packages/core/package.json packages/core/package.json
 COPY packages/utils/package.json packages/utils/package.json
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
     pnpm install --frozen-lockfile --filter=@live24hisere/frontend...
 
 # ---- build ----
@@ -42,7 +45,7 @@ COPY apps/frontend apps/frontend
 # needs the same cache mount as the `deps` stage's install - a cache mount
 # isn't part of the image, it's only attached to the RUN step(s) that
 # declare it.
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
     pnpm licenses ls --json --filter=@live24hisere/frontend... > apps/frontend/src/assets/licenses.json \
     && pnpm --filter=@live24hisere/frontend... run build
 

@@ -27,7 +27,7 @@
     "lint": "pnpm lint-path .",
     "lint-fix": "pnpm lint --fix",
     "export-licenses": "pnpm licenses ls --json > apps/frontend/src/assets/licenses.json",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "lint-staged": {
     "*.{js,ts,jsx,tsx}": [

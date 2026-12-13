@@ -10,6 +10,9 @@
 
 FROM node:22.21.0-alpine AS base
 RUN corepack enable
+# Without this, pnpm refuses some operations (e.g. `pnpm prune`) that would
+# otherwise ask for interactive confirmation, since there's no TTY here.
+ENV CI=true
 WORKDIR /app
 
 # ---- deps: full install (incl. devDependencies), needed to compile ----
@@ -19,7 +22,7 @@ COPY apps/backend/package.json apps/backend/package.json
 COPY apps/frontend/package.json apps/frontend/package.json
 COPY packages/core/package.json packages/core/package.json
 COPY packages/utils/package.json packages/utils/package.json
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
     pnpm install --frozen-lockfile --filter=@live24hisere/backend...
 
 # ---- build: compile @live24hisere/core, @live24hisere/utils, then the API ----
@@ -31,21 +34,21 @@ COPY apps/backend apps/backend
 RUN pnpm --filter=@live24hisere/backend... run build
 
 # ---- prod-deps: same workspace subset, production dependencies only ----
-# Installing directly with `--prod` would skip devDependencies *before*
-# running lifecycle scripts, including the repo root's own "prepare": "husky"
-# - which then fails outright since husky itself got skipped. Installing
-# normally first (scripts run fine, husky is present) then pruning
-# afterwards avoids that: prune only deletes already-installed packages, it
-# doesn't re-run any install script.
+# `pnpm prune` doesn't support `--filter` (it isn't workspace-filter-aware),
+# and empirically removes production dependencies in this filtered-install
+# context - so install directly with `--prod` instead of install-then-prune.
+# `deps` and `prod-deps` are independent branches of the build graph (neither
+# FROM's the other), so BuildKit may run them concurrently; the pnpm store
+# cache mount they share must be `locked`, otherwise two concurrent pnpm
+# installs writing to the same store can race and corrupt it.
 FROM base AS prod-deps
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/backend/package.json apps/backend/package.json
 COPY apps/frontend/package.json apps/frontend/package.json
 COPY packages/core/package.json packages/core/package.json
 COPY packages/utils/package.json packages/utils/package.json
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --filter=@live24hisere/backend... \
-    && pnpm prune --prod
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
+    pnpm install --frozen-lockfile --prod --filter=@live24hisere/backend...
 
 # ---- runtime ----
 FROM node:22.21.0-alpine AS runtime
