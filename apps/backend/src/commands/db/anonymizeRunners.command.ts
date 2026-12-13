@@ -1,8 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, InquirerService } from "nest-commander";
 import { Gender } from "@live24hisere/core/types";
+import { NODE_ENV_PRODUCTION } from "../../constants/env.constants";
 import { FAKE_DATA_MAX_DUV_RUNNER_ID, FAKE_DATA_MIN_DUV_RUNNER_ID } from "../../constants/fakeData.constants";
 import { RunnerService } from "../../services/database/entities/runner.service";
+import { EnvService } from "../../services/env.service";
 import { askConfirmation } from "../../utils/command-utils";
 
 type CountryCode = "BEL" | "CHE" | "DEU" | "FRA" | "GBR" | "IRL" | "ITA" | "ROU" | "ZAF";
@@ -76,11 +78,17 @@ export class AnonymizeRunnersCommand extends CommandRunner {
   constructor(
     private readonly inquirerService: InquirerService,
     private readonly runnerService: RunnerService,
+    private readonly envService: EnvService,
   ) {
     super();
   }
 
   async run(): Promise<void> {
+    if (this.envService.get("NODE_ENV") === NODE_ENV_PRODUCTION) {
+      console.error("This command is not allowed to run in production.");
+      return;
+    }
+
     if (
       !(await askConfirmation(
         this.inquirerService,

@@ -132,8 +132,8 @@ pnpm test:e2e:ui
    ```
 3. La base de données démarre vide. Exécuter les migrations puis créer un premier utilisateur :
    ```bash
-   docker compose -f compose.prod.yml run --rm backend node dist/src/cli.js migrate
-   docker compose -f compose.prod.yml run --rm backend node dist/src/cli.js create-user
+   docker compose -f compose.prod.yml --env-file .env.prod run --rm backend node dist/src/cli.js migrate
+   docker compose -f compose.prod.yml --env-file .env.prod run --rm backend node dist/src/cli.js create-user
    ```
    Les autres commandes CLI (`update-user-password`, `anonymize-runners`, `seed-duv-runner-ids`, `import-passages-csv`) s'exécutent de la même façon.
 
@@ -142,7 +142,7 @@ pnpm test:e2e:ui
 ```bash
 git pull
 docker compose -f compose.prod.yml --env-file .env.prod up -d --build
-docker compose -f compose.prod.yml run --rm backend node dist/src/cli.js migrate
+docker compose -f compose.prod.yml --env-file .env.prod run --rm backend node dist/src/cli.js migrate
 ```
 
 ### Tâche d'import des passages

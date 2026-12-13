@@ -41,7 +41,7 @@ export abstract class TaskService {
   protected getCronTime(): ConstructorParameters<typeof CronJob>[0] | false {
     const cronTime = process.env[this.getIntervalEnvVarName()];
 
-    if (cronTime === undefined) {
+    if (cronTime === undefined || cronTime === "") {
       return false;
     }
 
