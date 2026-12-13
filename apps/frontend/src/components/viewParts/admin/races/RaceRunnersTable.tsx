@@ -2,6 +2,7 @@ import type React from "react";
 import type { AdminRace, AdminRunner, RaceRunner } from "@live24hisere/core/types";
 import { useGetRunnerCategory } from "../../../../hooks/useGetRunnerCategory";
 import { getCountryAlpha2CodeFromAlpha3Code } from "../../../../utils/countryUtils";
+import { getDuvRunnerUrl } from "../../../../utils/duvUtils";
 import { Flag } from "../../../ui/countries/Flag";
 import GenderIcon from "../../../ui/genders/GenderIcon";
 import { Link } from "../../../ui/Link";
@@ -27,6 +28,7 @@ export default function RaceRunnersTable({
         <Tr>
           <Th>Dossard</Th>
           <Th>Nom</Th>
+          <Th>DUV</Th>
           <Th>Catégorie</Th>
           <Th>Arrêté</Th>
           <Th>Visible public</Th>
@@ -50,6 +52,15 @@ export default function RaceRunnersTable({
                     {runner.firstname} {runner.lastname}
                   </Link>
                 </span>
+              </Td>
+              <Td>
+                {runner.duvRunnerId !== null ? (
+                  <Link to={getDuvRunnerUrl(runner.duvRunnerId)} target="_blank" showExternalIcon>
+                    {runner.duvRunnerId}
+                  </Link>
+                ) : (
+                  "Non"
+                )}
               </Td>
               <Td>
                 {category.code} - {category.name}
