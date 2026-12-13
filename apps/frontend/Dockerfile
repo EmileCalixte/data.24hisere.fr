@@ -35,9 +35,11 @@ COPY packages/core packages/core
 COPY packages/utils packages/utils
 COPY apps/frontend apps/frontend
 
-# Same as the root `pnpm build` script, scoped to the frontend: generates the
-# open-source licenses list bundled in the app, then type-checks and builds.
-RUN pnpm licenses ls --json > apps/frontend/src/assets/licenses.json \
+# Same as the root `pnpm build` script, scoped to the frontend (the root
+# script scans every workspace project, which would error here since
+# apps/backend was never installed in this image), then type-checks and
+# builds.
+RUN pnpm licenses ls --json --filter=@live24hisere/frontend... > apps/frontend/src/assets/licenses.json \
     && pnpm --filter=@live24hisere/frontend run build
 
 # ---- runtime: static files served by nginx ----
