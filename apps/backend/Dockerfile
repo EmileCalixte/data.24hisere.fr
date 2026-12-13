@@ -31,6 +31,12 @@ COPY apps/backend apps/backend
 RUN pnpm --filter=@live24hisere/backend... run build
 
 # ---- prod-deps: same workspace subset, production dependencies only ----
+# Installing directly with `--prod` would skip devDependencies *before*
+# running lifecycle scripts, including the repo root's own "prepare": "husky"
+# - which then fails outright since husky itself got skipped. Installing
+# normally first (scripts run fine, husky is present) then pruning
+# afterwards avoids that: prune only deletes already-installed packages, it
+# doesn't re-run any install script.
 FROM base AS prod-deps
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/backend/package.json apps/backend/package.json
@@ -38,7 +44,8 @@ COPY apps/frontend/package.json apps/frontend/package.json
 COPY packages/core/package.json packages/core/package.json
 COPY packages/utils/package.json packages/utils/package.json
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --prod --filter=@live24hisere/backend...
+    pnpm install --frozen-lockfile --filter=@live24hisere/backend... \
+    && pnpm prune --prod
 
 # ---- runtime ----
 FROM node:22.21.0-alpine AS runtime
