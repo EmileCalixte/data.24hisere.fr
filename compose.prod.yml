@@ -44,7 +44,7 @@ services:
     expose:
       - "8000"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8000/app-data"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/app-data"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -67,7 +67,11 @@ services:
     expose:
       - "80"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
+      # 127.0.0.1, not localhost: nginx's "listen 80;" is IPv4-only, and
+      # "localhost" can resolve to ::1 first here, which wget then fails on
+      # without falling back to IPv4 - which also made this container look
+      # unhealthy to Dokploy/Traefik even though nginx itself was fine.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
       interval: 10s
       timeout: 5s
       retries: 5
