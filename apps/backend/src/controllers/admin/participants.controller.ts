@@ -16,6 +16,7 @@ import {
   AdminRunner,
   ApiResponse,
   GetRaceParticipantAdminApiRequest,
+  GetRunnerParticipationsAdminApiRequest,
   Participant,
   PatchParticipantAdminApiRequest,
   PostParticipantAdminApiRequest,
@@ -28,7 +29,6 @@ import { AuthGuard } from "../../guards/auth.guard";
 import { ParticipantService } from "../../services/database/entities/participant.service";
 import { RaceService } from "../../services/database/entities/race.service";
 import { RunnerService } from "../../services/database/entities/runner.service";
-import { GetRunnerParticipationsAdminApiRequest } from "./../../../../frontend/node_modules/@live24hisere/core/src/types/api/Participants";
 
 @Controller()
 @UseGuards(AuthGuard)
