@@ -3,6 +3,7 @@ import type { AdminRunner, RunnerWithRaceCount } from "@live24hisere/core/types"
 import { getCountryAlpha2CodeFromAlpha3Code } from "../../../../utils/countryUtils";
 import { getDuvRunnerUrl } from "../../../../utils/duvUtils";
 import { Flag } from "../../../ui/countries/Flag";
+import GenderIcon from "../../../ui/genders/GenderIcon";
 import { Link } from "../../../ui/Link";
 import { Table, Td, Th, Tr } from "../../../ui/Table";
 
@@ -17,7 +18,6 @@ export default function RunnersTable({ runners }: RunnersTableProps): React.Reac
         <Tr>
           <Th>ID</Th>
           <Th>Nom</Th>
-          <Th>Sexe</Th>
           <Th>Année naissance</Th>
           <Th>DUV</Th>
           <Th>Public</Th>
@@ -35,12 +35,12 @@ export default function RunnersTable({ runners }: RunnersTableProps): React.Reac
               <Td>
                 <span className="flex items-center gap-2">
                   {alpha2CountryCode && <Flag countryCode={alpha2CountryCode} />}
+                  <GenderIcon gender={runner.gender} />
                   <span>
                     {runner.lastname.toUpperCase()} {runner.firstname}
                   </span>
                 </span>
               </Td>
-              <Td>{runner.gender}</Td>
               <Td>{runner.birthYear}</Td>
               <Td>
                 {runner.duvRunnerId !== null ? (
