@@ -38,9 +38,13 @@ COPY apps/frontend apps/frontend
 # Same as the root `pnpm build` script, scoped to the frontend (the root
 # script scans every workspace project, which would error here since
 # apps/backend was never installed in this image), then type-checks and
-# builds.
-RUN pnpm licenses ls --json --filter=@live24hisere/frontend... > apps/frontend/src/assets/licenses.json \
-    && pnpm --filter=@live24hisere/frontend run build
+# builds. `licenses ls` reads package metadata from the pnpm store, so it
+# needs the same cache mount as the `deps` stage's install - a cache mount
+# isn't part of the image, it's only attached to the RUN step(s) that
+# declare it.
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    pnpm licenses ls --json --filter=@live24hisere/frontend... > apps/frontend/src/assets/licenses.json \
+    && pnpm --filter=@live24hisere/frontend... run build
 
 # ---- runtime: static files served by nginx ----
 FROM nginx:1.29-alpine AS runtime
