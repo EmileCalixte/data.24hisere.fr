@@ -75,7 +75,7 @@ export default function AboutView(): React.ReactElement {
         </p>
 
         <p>
-          <Link to="https://github.com/EmileCalixte/live.24hisere.fr" target="_blank">
+          <Link to="https://github.com/EmileCalixte/data.24hisere.fr" target="_blank">
             Code source
           </Link>
         </p>

@@ -31,7 +31,7 @@ export default function Footer(): React.ReactElement {
         </li>
         <li>
           <Link
-            to="https://github.com/EmileCalixte/live.24hisere.fr"
+            to="https://github.com/EmileCalixte/data.24hisere.fr"
             className="text-inherit dark:text-inherit"
             target="_blank"
             onClick={() => {

@@ -1,0 +1,121 @@
+# Production deployment, for any Docker Compose-based host.
+#
+# This is a separate file from the dev `compose.yml` at the repo root, which
+# stays dedicated to local development (it also runs Umami, phpMyAdmin without
+# auth, and a dummy static file server, none of which belong here). Run with:
+#
+#   docker compose -f compose.prod.yml --env-file .env.prod up -d --build
+#
+# Differences worth knowing about:
+# - backend/frontend are built from their own Dockerfile instead of `pnpm dev`
+# - the database starts EMPTY, it is not seeded from sql/app/live.sql (that
+#   dataset ships a demo "Admin"/"admin" account - never load it in
+#   production). See "First deploy" in README.md instead: run migrations,
+#   then `create-user`.
+# - phpMyAdmin is Basic-Auth protected (see docker/phpmyadmin), since it may
+#   end up reachable from the internet depending on how it's routed
+# - Umami and the local DAG static file server (dev-only tooling) are not
+#   included here
+#
+# Domain routing, TLS, redirects and any other reverse-proxy concern are
+# deliberately NOT configured here: they belong to whatever's hosting this
+# (reverse proxy UI/config, Traefik labels, Caddy/nginx config, etc.).
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      TZ: ${TZ}
+      FRONTEND_URL: ${FRONTEND_URL}
+      IMPORT_PASSAGES_TASK_CRON: ${IMPORT_PASSAGES_TASK_CRON}
+      DB_NAME: ${DB_NAME}
+      DB_HOST: database
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - internal
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/app-data"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      args:
+        # Baked into the static JS bundle at build time - changing these
+        # requires rebuilding the image, setting them as plain container
+        # environment variables at runtime has no effect.
+        VITE_API_URL: ${VITE_API_URL}
+        VITE_UMAMI_URL: ${VITE_UMAMI_URL}
+        VITE_UMAMI_WEBSITE_ID: ${VITE_UMAMI_WEBSITE_ID}
+    restart: unless-stopped
+    networks:
+      - internal
+    expose:
+      - "80"
+    healthcheck:
+      # 127.0.0.1, not localhost: nginx's "listen 80;" is IPv4-only, and
+      # "localhost" can resolve to ::1 first here, which wget then fails on
+      # without falling back to IPv4 - which also made this container look
+      # unhealthy to Dokploy/Traefik even though nginx itself was fine.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  database:
+    image: mariadb:11.8.3
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phpmyadmin:
+    build:
+      context: ./docker/phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: database
+      PMA_USER: ${DB_USERNAME}
+      PMA_PASSWORD: ${DB_PASSWORD}
+      BASIC_AUTH_USER: ${PMA_BASIC_AUTH_USER}
+      BASIC_AUTH_PASSWORD: ${PMA_BASIC_AUTH_PASSWORD}
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - internal
+    expose:
+      - "80"
+
+volumes:
+  db_data:
+
+networks:
+  internal:
