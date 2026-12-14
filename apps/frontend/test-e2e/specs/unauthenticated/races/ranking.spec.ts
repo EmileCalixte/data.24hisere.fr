@@ -60,7 +60,8 @@ test.describe("desktop ranking table", () => {
   test("filters the ranking by gender", async ({ page }) => {
     await page.goto(RACE_URL);
 
-    await page.getByLabel("Femme").check();
+    await page.getByLabel("Femme").click();
+    await expect(page.getByLabel("Femme")).toBeChecked();
 
     await expectSearchParams(page, { gender: "F" });
 
@@ -82,7 +83,8 @@ test.describe("desktop ranking table", () => {
 
     await expect(okButton).toBeHidden();
 
-    await page.getByLabel("Au temps de course").check();
+    await page.getByLabel("Au temps de course").click();
+    await expect(page.getByLabel("Au temps de course")).toBeChecked();
 
     await expectSearchParams(page, { timeMode: "at" });
     await expect(okButton).toBeVisible();

@@ -40,7 +40,10 @@ test("filters the 100 km split ranking", async ({ page }) => {
   await page.goto(RACE_URL);
 
   await page.getByLabel(/^Catégorie/).selectOption("M2");
-  await page.getByLabel("Femme").check();
+  await expectSearchParams(page, { category: "M2" });
+
+  await page.getByLabel("Femme").click();
+  await expect(page.getByLabel("Femme")).toBeChecked();
 
   await expectSearchParams(page, { category: "M2", gender: "F" });
 

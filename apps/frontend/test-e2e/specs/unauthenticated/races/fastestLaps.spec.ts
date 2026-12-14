@@ -62,7 +62,8 @@ test("displays all laps of all runners", async ({ page }) => {
   await page.goto(RACE_URL);
   await expect(getRows(page)).toHaveCount(50);
 
-  await page.getByLabel("Tous les tours de tous les coureurs").check();
+  await page.getByLabel("Tous les tours de tous les coureurs").click();
+  await expect(page.getByLabel("Tous les tours de tous les coureurs")).toBeChecked();
 
   await expectSearchParams(page, { show: "all" });
 
@@ -85,7 +86,8 @@ test("changing a filter resets the page", async ({ page }) => {
   await getPaginationButton(page, "3").click();
   await expect(getRows(page)).toHaveCount(45);
 
-  await page.getByLabel("Tous les tours de tous les coureurs").check();
+  await page.getByLabel("Tous les tours de tous les coureurs").click();
+  await expect(page.getByLabel("Tous les tours de tous les coureurs")).toBeChecked();
 
   await expectSearchParams(page, { show: "all", page: null });
   await expect(getPaginationButton(page, "1")).toBeDisabled();
