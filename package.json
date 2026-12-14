@@ -37,7 +37,7 @@
     "*.{css,json}": "prettier --write"
   },
   "devDependencies": {
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@trivago/prettier-plugin-sort-imports": "^6.1.2",
     "@types/eslint-config-prettier": "^6.11.3",
     "eslint": "^10.6.0",
     "eslint-config-love": "154.0.0",
