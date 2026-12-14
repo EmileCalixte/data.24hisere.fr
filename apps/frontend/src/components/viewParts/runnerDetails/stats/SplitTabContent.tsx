@@ -149,10 +149,14 @@ export function SplitTabContent(): React.ReactElement {
     if (selectedSplitTimesMode === SplitTimesMode.REGULAR_INTERVAL) {
       void setSelectedCustomIntervals([]);
     } else {
+      // Wait for the runner distance to be known, otherwise every interval would be considered too high
+      if (!selectedRankingRunner) {
+        return;
+      }
+
       const cleanedCustomIntervals = selectedCustomIntervals
         .filter(
-          (interval) =>
-            interval >= MIN_CUSTOM_INTERVAL && interval <= (selectedRankingRunner?.distanceToLastPassage ?? 0),
+          (interval) => interval >= MIN_CUSTOM_INTERVAL && interval <= selectedRankingRunner.distanceToLastPassage,
         )
         .toSorted((a, b) => a - b)
         .filter((interval, index, array) => {
@@ -169,7 +173,7 @@ export function SplitTabContent(): React.ReactElement {
   }, [
     selectedCustomIntervals,
     selectedCustomIntervals.length,
-    selectedRankingRunner?.distanceToLastPassage,
+    selectedRankingRunner,
     selectedSplitTimesMode,
     setSelectedCustomIntervals,
   ]);
