@@ -28,6 +28,7 @@ import { useWindowDimensions } from "../../../../hooks/useWindowDimensions";
 import { getXAxisDateInterval } from "../../../../utils/chartUtils";
 import { formatMsAsDuration } from "../../../../utils/durationUtils";
 import { trackEvent } from "../../../../utils/eventTracking/eventTrackingUtils";
+import { formatFloatNumber } from "../../../../utils/utils";
 import { Card } from "../../../ui/Card";
 import { Checkbox } from "../../../ui/forms/Checkbox";
 
@@ -293,7 +294,7 @@ export default function SpeedChart({ runner, race, averageSpeed }: SpeedChartPro
                       );
                     }
 
-                    lines.push(`Vitesse : ${runner.finalDistanceSpeed.toFixed(2)} km/h`);
+                    lines.push(`Vitesse : ${formatFloatNumber(runner.finalDistanceSpeed, 2)} km/h`);
 
                     if (runner.finalDistancePace !== null) {
                       lines.push(
@@ -304,7 +305,7 @@ export default function SpeedChart({ runner, race, averageSpeed }: SpeedChartPro
                     if (runner.totalAverageSpeed !== null) {
                       lines.push("");
                       lines.push(`De ${formatMsAsDuration(0)} à ${formatMsAsDuration(race.duration * 1000)} :`);
-                      lines.push(`Vitesse moyenne : ${runner.totalAverageSpeed.toFixed(2)} km/h`);
+                      lines.push(`Vitesse moyenne : ${formatFloatNumber(runner.totalAverageSpeed, 2)} km/h`);
 
                       if (runner.totalAveragePace !== null) {
                         lines.push(
@@ -326,7 +327,7 @@ export default function SpeedChart({ runner, race, averageSpeed }: SpeedChartPro
                     }
 
                     if (runner.finalDistanceSpeed !== null) {
-                      lines.push(`Vitesse : ${runner.finalDistanceSpeed.toFixed(2)} km/h`);
+                      lines.push(`Vitesse : ${formatFloatNumber(runner.finalDistanceSpeed, 2)} km/h`);
                     }
 
                     if (runner.finalDistancePace !== null) {
@@ -337,7 +338,7 @@ export default function SpeedChart({ runner, race, averageSpeed }: SpeedChartPro
 
                     lines.push("");
                     lines.push(`De ${formatMsAsDuration(0)} à ${formatMsAsDuration(race.duration * 1000)} :`);
-                    lines.push(`Vitesse moyenne : ${runner.totalAverageSpeed.toFixed(2)} km/h`);
+                    lines.push(`Vitesse moyenne : ${formatFloatNumber(runner.totalAverageSpeed, 2)} km/h`);
 
                     if (runner.totalAveragePace !== null) {
                       lines.push(
@@ -364,13 +365,15 @@ export default function SpeedChart({ runner, race, averageSpeed }: SpeedChartPro
                 lines.push(
                   `Durée : ${formatMsAsDuration(passage.processed.lapDuration, { forceDisplayHours: false })}`,
                 );
-                lines.push(`Vitesse : ${passage.processed.lapSpeed.toFixed(2)} km/h`);
+                lines.push(`Vitesse : ${formatFloatNumber(passage.processed.lapSpeed, 2)} km/h`);
                 lines.push(
                   `Allure : ${formatMsAsDuration(passage.processed.lapPace, { forceDisplayHours: false })}/km`,
                 );
                 lines.push("");
                 lines.push(`De ${formatMsAsDuration(0)} à ${formatMsAsDuration(passage.processed.lapEndRaceTime)} :`);
-                lines.push(`Vitesse moyenne : ${passage.processed.averageSpeedSinceRaceStart.toFixed(2)} km/h`);
+                lines.push(
+                  `Vitesse moyenne : ${formatFloatNumber(passage.processed.averageSpeedSinceRaceStart, 2)} km/h`,
+                );
                 lines.push(
                   `Allure moyenne : ${formatMsAsDuration(passage.processed.averagePaceSinceRaceStart, { forceDisplayHours: false })}/km`,
                 );
@@ -392,13 +395,13 @@ export default function SpeedChart({ runner, race, averageSpeed }: SpeedChartPro
 
                 return [
                   `De ${formatMsAsDuration(hour.startRaceTime)} à ${formatMsAsDuration(displayEndRaceTime)} :`,
-                  `Vitesse moyenne : ${hour.averageSpeed !== null ? `${hour.averageSpeed.toFixed(2)} km/h` : "–"}`,
+                  `Vitesse moyenne : ${hour.averageSpeed !== null ? `${formatFloatNumber(hour.averageSpeed, 2)} km/h` : "–"}`,
                   `Allure : ${hour.averagePace !== null ? `${formatMsAsDuration(hour.averagePace, { forceDisplayHours: false })}/km` : "–"}`,
                 ];
               }
 
               if (datasetIndex === DATASET_INDEX_AVG_SPEED) {
-                return `Vitesse moyenne générale : ${averageSpeed.toFixed(2)} km/h`;
+                return `Vitesse moyenne générale : ${formatFloatNumber(averageSpeed, 2)} km/h`;
               }
 
               return "";
