@@ -6,7 +6,9 @@ test("theme follows system preference by default", async ({ page }) => {
   await page.goto("/races");
   await expect(page.locator("body")).toHaveAttribute("data-theme", "dark");
 
-  await page.evaluate(() => { localStorage.clear(); });
+  await page.evaluate(() => {
+    localStorage.clear();
+  });
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/races");
   await expect(page.locator("body")).toHaveAttribute("data-theme", "light");

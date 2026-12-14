@@ -12,7 +12,9 @@ declare global {
  * instance (e.g. running locally) can't overwrite the stub.
  */
 export async function mockUmami(page: Page): Promise<void> {
-  await page.route("**/script.js", async (route) => { await route.abort(); });
+  await page.route("**/script.js", async (route) => {
+    await route.abort();
+  });
 
   await page.addInitScript(() => {
     window.__umamiTrackedEvents = [];
@@ -21,7 +23,9 @@ export async function mockUmami(page: Page): Promise<void> {
         window.__umamiTrackedEvents.push(eventName);
         return await Promise.resolve("");
       },
-      identify: async () => { await Promise.resolve(); },
+      identify: async () => {
+        await Promise.resolve();
+      },
     };
   });
 }
