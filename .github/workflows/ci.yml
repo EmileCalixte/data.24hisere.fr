@@ -82,6 +82,7 @@ jobs:
     env:
       NODE_ENV: production
       TZ: UTC
+      LANG: C.UTF-8
       FRONTEND_URL: http://localhost:3000
       DB_HOST: database
       DB_NAME: live_test
