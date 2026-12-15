@@ -3,6 +3,7 @@ import { cn } from "tailwind-variants";
 import type { ProcessedPassage } from "@live24hisere/core/types";
 import { NO_VALUE_PLACEHOLDER } from "../../../constants/misc";
 import { formatMsAsDuration, formatMsDurationHms } from "../../../utils/durationUtils";
+import { formatFloatNumber } from "../../../utils/utils";
 import { Card } from "../../ui/Card";
 
 interface RunnerDetailsStatsLapCardProps {
@@ -30,7 +31,7 @@ export function RunnerDetailsStatsLapCard({
           </li>
 
           <li className="col-span-2 xl:col-span-1">
-            Vitesse&nbsp;: <strong>{passage.processed.lapSpeed.toFixed(2)} km/h</strong>
+            Vitesse&nbsp;: <strong>{formatFloatNumber(passage.processed.lapSpeed, 2)} km/h</strong>
           </li>
 
           <li className="col-span-2 xl:col-span-1">

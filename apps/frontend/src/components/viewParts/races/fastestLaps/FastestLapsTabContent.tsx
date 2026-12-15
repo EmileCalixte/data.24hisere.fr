@@ -156,6 +156,8 @@ export function FastestLapsTabContent(): React.ReactElement {
 
     trackEvent(TrackedEvent.CHANGE_FASTEST_LAPS_CATEGORY, { category: value });
 
+    void setPage(1);
+
     if (value === "scratch") {
       void setSelectedCategory(null);
       return;
@@ -166,6 +168,8 @@ export function FastestLapsTabContent(): React.ReactElement {
 
   const onGenderSelect = (gender: GenderWithMixed): void => {
     trackEvent(TrackedEvent.CHANGE_FASTEST_LAPS_GENDER, { gender });
+
+    void setPage(1);
 
     if (gender === "mixed") {
       void setSelectedGender(null);
@@ -178,19 +182,34 @@ export function FastestLapsTabContent(): React.ReactElement {
   const onShowModeSelect = (showMode: FastestLapsShowMode): void => {
     trackEvent(TrackedEvent.CHANGE_FASTEST_LAPS_SHOW_MODE, { mode: showMode });
 
+    void setPage(1);
     void setSelectedShowMode(showMode);
   };
 
   const onFromRaceTimeChange = (raceTime: number): void => {
+    const newFromRaceTime = Math.floor(raceTime / 1000);
+
+    if (newFromRaceTime === fromRaceTime) {
+      return;
+    }
+
     trackEvent(TrackedEvent.CHANGE_FASTEST_LAPS_FROM_RACE_TIME, { time: raceTime });
 
-    void setFromRaceTime(Math.floor(raceTime / 1000));
+    void setPage(1);
+    void setFromRaceTime(newFromRaceTime);
   };
 
   const onToRaceTimeChange = (raceTime: number): void => {
+    const newToRaceTime = Math.floor(raceTime / 1000);
+
+    if (newToRaceTime === toRaceTime) {
+      return;
+    }
+
     trackEvent(TrackedEvent.CHANGE_FASTEST_LAPS_TO_RACE_TIME, { time: raceTime });
 
-    void setToRaceTime(Math.floor(raceTime / 1000));
+    void setPage(1);
+    void setToRaceTime(newToRaceTime);
   };
 
   // Reset page if value is out of bounds
@@ -203,11 +222,6 @@ export function FastestLapsTabContent(): React.ReactElement {
       void setPage(1);
     }
   }, [page, pageCount, setPage]);
-
-  // Reset page on filter change
-  React.useEffect(() => {
-    void setPage(1);
-  }, [selectedCategoryCode, selectedGender, selectedShowMode, fromRaceTime, toRaceTime, setPage]);
 
   // Clear URL params on component unmount or on selected race change
   React.useEffect(

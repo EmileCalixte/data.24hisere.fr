@@ -4,6 +4,7 @@ import { NO_VALUE_PLACEHOLDER } from "../../../constants/misc";
 import type { Ranking, RankingRunner } from "../../../types/Ranking";
 import { formatMsAsDuration, formatMsDurationHms } from "../../../utils/durationUtils";
 import { approximateTimeToDistance, getFastestLapPassage, getSlowestLapPassage } from "../../../utils/passageUtils";
+import { formatFloatNumber } from "../../../utils/utils";
 import { Card } from "../../ui/Card";
 import InfoIconPopover from "../../ui/InfoIconPopover";
 import { Link } from "../../ui/Link";
@@ -79,14 +80,14 @@ export default function RunnerDetailsStats({ runner, race, ranking }: RunnerDeta
             )}
 
             <li className="col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-1">
-              Distance totale&nbsp;: <strong>{(runner.totalDistance / 1000).toFixed(3)} km</strong>
+              Distance totale&nbsp;: <strong>{formatFloatNumber(runner.totalDistance / 1000, 3)} km</strong>
             </li>
 
             <li className="col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-1">
               Vitesse moyenne&nbsp;:
               <> </>
               {runner.totalAverageSpeed ? (
-                <strong>{runner.totalAverageSpeed.toFixed(2)} km/h</strong>
+                <strong>{formatFloatNumber(runner.totalAverageSpeed, 2)} km/h</strong>
               ) : (
                 NO_VALUE_PLACEHOLDER
               )}
