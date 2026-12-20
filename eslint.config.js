@@ -1,5 +1,6 @@
 import love from "eslint-config-love";
 import eslintConfigPrettier from "eslint-config-prettier";
+import { importX } from "eslint-plugin-import-x";
 import reactPlugin from "eslint-plugin-react";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 
@@ -12,6 +13,19 @@ export default [
   {
     files: [`**/*.${ext}`],
     ...love,
+  },
+  {
+    files: [`**/*.${ext}`],
+    plugins: {
+      "import-x": importX,
+    },
+    rules: {
+      "import-x/first": "error",
+      "import-x/no-absolute-path": "error",
+      "import-x/no-duplicates": "error",
+      "import-x/no-named-default": "error",
+      "n/prefer-node-protocol": "error",
+    },
   },
   {
     files: [`apps/backend/**/*.${ext}`],
