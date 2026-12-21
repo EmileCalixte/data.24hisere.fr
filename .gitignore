@@ -1,6 +1,7 @@
 .idea/
 node_modules/
 dist/
+dist-e2e/
 .turbo
 apps/frontend/test-e2e/.auth/
 apps/frontend/test-e2e/playwright-report/

@@ -121,7 +121,13 @@ Ou lancer l'UI Playwright :
 pnpm test:e2e:ui
 ```
 
-> Note : Les tests e2e nécessitent que l'app backend et la base de données soient lancées.
+> Note : Les tests e2e nécessitent que la base de données soit lancée. Playwright démarre lui-même un backend (port 8001) branché sur la base `live_test` et un frontend (port 3001), ce qui permet de lancer les tests en parallèle des serveurs de dev sans toucher à la base `live`.
+
+Pour réinitialiser la base `live_test` à partir de `sql/app/01-test.sql` (par exemple si des tests ont laissé des données) :
+
+```sh
+pnpm test:e2e:reset-db
+```
 
 ## Installation en production (Docker Compose)
 

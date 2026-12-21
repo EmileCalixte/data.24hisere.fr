@@ -1,7 +1,11 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 
 const isCI = Boolean(process.env.CI);
-const frontendUrl = process.env.FRONTEND_URL ?? "http://localhost:3000";
+
+const backendPort = 8001;
+const frontendPort = 3001;
+const backendUrl = `http://localhost:${backendPort}`;
+const frontendUrl = `http://localhost:${frontendPort}`;
 
 const htmlReport = ["html", { outputFolder: "./test-e2e/playwright-report", open: "never" }] as const;
 const githubReport = ["github"] as const;
@@ -43,10 +47,26 @@ export default defineConfig({
       testMatch: "**/specs/authenticated/**/*.spec.ts",
     },
   ],
-  webServer: {
-    command: isCI ? "pnpm run preview" : "pnpm run dev",
-    url: frontendUrl,
-    reuseExistingServer: !isCI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      name: "Backend",
+      command: `pnpm --filter @live24hisere/backend run ${isCI ? "start:prod" : "start:e2e"}`,
+      url: `${backendUrl}/app-data`,
+      env: {
+        NODE_ENV: "test",
+        PORT: String(backendPort),
+        FRONTEND_URL: frontendUrl,
+      },
+      reuseExistingServer: !isCI,
+      stdout: "pipe",
+      timeout: 120_000,
+    },
+    {
+      name: "Frontend",
+      command: isCI ? "pnpm run preview:e2e" : "pnpm run dev:e2e",
+      url: frontendUrl,
+      reuseExistingServer: !isCI,
+      timeout: 120_000,
+    },
+  ],
 });

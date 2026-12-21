@@ -19,6 +19,7 @@
     "test:e2e": "pnpm frontend run test:e2e",
     "test:e2e:ui": "pnpm frontend run test:e2e:ui",
     "test:e2e:report": "pnpm frontend run test:e2e:report",
+    "test:e2e:reset-db": "docker compose exec -T database sh -c \"mariadb -uroot -proot -e 'DROP DATABASE IF EXISTS live_test' && mariadb -uroot -proot < /docker-entrypoint-initdb.d/01-test.sql\"",
     "build": "pnpm export-licenses && turbo run build",
     "format-base": "prettier \"{apps,packages}/**/*.{js,ts,jsx,tsx,css,json}\"",
     "format": "pnpm format-base --write",

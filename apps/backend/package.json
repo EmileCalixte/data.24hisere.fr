@@ -18,6 +18,7 @@
     "start:dev": "pnpm nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/src/main.js",
+    "start:e2e": "nest start --path tsconfig.e2e.json",
     "typecheck": "tsc --noEmit",
     "test": "exit 0",
     "test:watch": "vitest",
