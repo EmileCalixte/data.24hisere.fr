@@ -121,7 +121,8 @@ export class RaceService extends EntityService {
           eq(TABLE_RACE.isPublic, true),
           eq(TABLE_RUNNER.isPublic, true),
         ),
-      );
+      )
+      .groupBy(TABLE_RACE.id);
 
     return this.getUniqueResult(races);
   }
