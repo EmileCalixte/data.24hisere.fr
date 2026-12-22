@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { E2E_PREFIX } from "../../../helpers/adminData";
 import { expectErrorToast } from "../../../helpers/toast";
 
 test("runners list displays all runners sorted by name", async ({ page }) => {
@@ -7,7 +8,7 @@ test("runners list displays all runners sorted by name", async ({ page }) => {
   const runnerRows = page
     .getByRole("main")
     .getByRole("row")
-    .filter({ has: page.getByRole("cell") });
+    .filter({ has: page.getByRole("cell"), hasNotText: E2E_PREFIX });
 
   await expect(runnerRows).toHaveCount(676);
   await expect(runnerRows.first().getByRole("cell").nth(1)).toHaveText("ADAM Claudien");
@@ -20,7 +21,7 @@ test("runners list can be searched by name", async ({ page }) => {
   const runnerRows = page
     .getByRole("main")
     .getByRole("row")
-    .filter({ has: page.getByRole("cell") });
+    .filter({ has: page.getByRole("cell"), hasNotText: E2E_PREFIX });
   await expect(runnerRows).toHaveCount(676);
 
   await page.getByLabel("Rechercher").fill("dumont");
@@ -116,7 +117,7 @@ test("clicking a runner participation opens its details", async ({ page }) => {
 });
 
 test("unknown runner redirects to the runners list", async ({ page }) => {
-  await page.goto("/admin/runners/9999");
+  await page.goto("/admin/runners/999999");
 
   await expect(page).toHaveURL("/admin/runners");
   await expectErrorToast(page, "Ce coureur n'existe pas.");

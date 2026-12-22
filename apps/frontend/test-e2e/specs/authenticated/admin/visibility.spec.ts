@@ -1,12 +1,8 @@
-import { type Browser, expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { test } from "../../../helpers/adminData";
+import { answerNextConfirm } from "../../../helpers/dialog";
 import { expectSuccessToast } from "../../../helpers/toast";
-
-async function openVisitorPage(browser: Browser): Promise<Page> {
-  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
-
-  return await context.newPage();
-}
+import { openVisitorPage } from "../../../helpers/visitorPage";
 
 test("an edition is only visible to visitors when it is public", async ({ page, browser, adminData }) => {
   const edition = await adminData.createEdition();
@@ -82,4 +78,51 @@ test("a public race without runners is displayed without error", async ({ browse
   expect((await runnersResponsePromise).status()).toBe(200);
   await expect(visitorPage.getByRole("heading", { name: `Classement de la course ${race.name}` })).toBeVisible();
   await expect(visitorPage.locator("#toast-container .toast-error")).toHaveCount(0);
+});
+
+test("a runner is only visible to visitors when they are public", async ({ page, browser, adminData }) => {
+  const edition = await adminData.createEdition(adminData.uniqueName("Edition"), true);
+  const race = await adminData.createRace(edition.id, { isPublic: true });
+  const publicRunner = await adminData.createRunner({ firstname: "Alix" });
+  const runner = await adminData.createRunner({ firstname: "Camille", isPublic: false });
+  await adminData.addParticipant(race.id, publicRunner.id, 1);
+  await adminData.addParticipant(race.id, runner.id, 2);
+  const visitorPage = await openVisitorPage(browser);
+  const rankingRows = visitorPage.locator("#ranking-table tbody tr");
+
+  await visitorPage.goto(`/races?edition=${edition.id}&race=${race.id}`);
+  await expect(rankingRows).toHaveCount(1);
+  await expect(rankingRows).toContainText("Alix");
+
+  await page.goto(`/admin/runners/${runner.id}`);
+  await page.getByLabel("Visible publiquement").check();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expectSuccessToast(page, "Coureur enregistré.");
+
+  await visitorPage.reload();
+  await expect(rankingRows).toHaveCount(2);
+  await expect(rankingRows.filter({ hasText: "Camille" })).toHaveCount(1);
+});
+
+test("a hidden passage is ignored in the public ranking", async ({ page, browser, adminData }) => {
+  const edition = await adminData.createEdition(adminData.uniqueName("Edition"), true);
+  const race = await adminData.createRace(edition.id, { isPublic: true, initialDistance: "100", lapDistance: "1000" });
+  const runner = await adminData.createRunner();
+  await adminData.addParticipant(race.id, runner.id, 1);
+  await adminData.createPassage(race, runner.id, 10 * 60);
+  await adminData.createPassage(race, runner.id, 20 * 60);
+  const visitorPage = await openVisitorPage(browser);
+  const rankingRow = visitorPage.locator("#ranking-table tbody tr");
+
+  await visitorPage.goto(`/races?edition=${edition.id}&race=${race.id}`);
+  await expect(rankingRow).toContainText("1,100 km");
+
+  await page.goto(`/admin/races/${race.id}/runners/${runner.id}`);
+  const confirmPromise = answerNextConfirm(page, "accept");
+  await page.getByRole("row").filter({ hasText: "00:20:00" }).getByRole("button", { name: "Masquer" }).click();
+  expect(await confirmPromise).toContain("masquer le passage");
+  await expectSuccessToast(page, "Passage enregistré.");
+
+  await visitorPage.reload();
+  await expect(rankingRow).toContainText("0,100 km");
 });
