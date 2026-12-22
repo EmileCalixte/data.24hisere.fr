@@ -7,6 +7,8 @@ test("adding a runner to a race opens the participation details", async ({ page,
   const edition = await adminData.createEdition();
   const race = await adminData.createRace(edition.id);
   const runner = await adminData.createRunner();
+  const category = await adminData.createCustomCategory();
+  const categoryLabel = `${category.code} – ${category.name}`;
 
   await page.goto(`/admin/races/${race.id}`);
   await page.getByRole("main").getByRole("link", { name: "Ajouter" }).click();
@@ -15,7 +17,7 @@ test("adding a runner to a race opens the participation details", async ({ page,
   await expect(page.getByRole("button", { name: "Enregistrer" })).toBeDisabled();
   await page.getByLabel(/^Coureur/).selectOption(runner.id.toString());
   await page.getByLabel("Numéro de dossard").fill("42");
-  await page.getByLabel("Catégorie personnalisée").selectOption({ label: "HD – Handisport" });
+  await page.getByLabel("Catégorie personnalisée").selectOption({ label: categoryLabel });
   await page.getByLabel("Arrêté").check();
   await page.getByLabel("Distance après dernier passage (m)").fill("12.5");
   await page.getByRole("button", { name: "Enregistrer" }).click();
@@ -25,7 +27,7 @@ test("adding a runner to a race opens the participation details", async ({ page,
 
   await page.reload();
   await expect(page.getByLabel("Numéro de dossard")).toHaveValue("42");
-  await expect(page.getByLabel("Catégorie personnalisée").locator("option:checked")).toHaveText("HD – Handisport");
+  await expect(page.getByLabel("Catégorie personnalisée").locator("option:checked")).toHaveText(categoryLabel);
   await expect(page.getByLabel("Arrêté")).toBeChecked();
   await expect(page.getByLabel("Distance après dernier passage (m)")).toHaveValue("12.500");
   await expect(page.getByText("Aucun passage")).toBeVisible();

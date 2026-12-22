@@ -1,10 +1,18 @@
 import { type APIRequestContext, test as base } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import type { AdminEdition, AdminRace, AdminRunner, Participant } from "@live24hisere/core/types";
+import type {
+  AdminEdition,
+  AdminRace,
+  AdminRunner,
+  CustomRunnerCategory,
+  Participant,
+  PassageImportRuleWithRaceIds,
+} from "@live24hisere/core/types";
 import { backendUrl } from "../servers";
 
 /**
- * Prefix of the names of all editions and of the lastnames of all runners created by tests. Tests relying on the initial data must ignore them.
+ * Included in the names of all editions, runners (lastname) and custom categories, and in the URLs of all passage import
+ * rules created by tests. Tests relying on the initial data must ignore them.
  */
 export const E2E_PREFIX = "E2E";
 
@@ -35,8 +43,9 @@ const DEFAULT_RACE_DATA: RaceData = {
 };
 
 /**
- * Creates entities through the API. All editions and runners named with `uniqueName`, with their races, participations
- * and passages, are deleted when the test ends, including the ones created through the UI.
+ * Creates entities through the API. All editions, runners and custom categories named with `uniqueName`, with their
+ * races, participations and passages, and all passage import rules using `uniqueDagUrl`, are deleted when the test ends,
+ * including the ones created through the UI.
  */
 class AdminData {
   private readonly testId = randomUUID().slice(0, 8);
@@ -48,6 +57,17 @@ class AdminData {
 
   uniqueName(label: string): string {
     return `${E2E_PREFIX} ${this.testId} ${label}`;
+  }
+
+  uniqueCategoryCode(): string {
+    return randomUUID().slice(0, 4).toUpperCase();
+  }
+
+  /**
+   * Nothing listens on this port, so nothing can be imported even if the rule is active
+   */
+  uniqueDagUrl(filename = "dag.txt"): string {
+    return `http://localhost:1/${E2E_PREFIX}-${this.testId}/${filename}`;
   }
 
   async createEdition(name = this.uniqueName("Edition"), isPublic = false): Promise<AdminEdition> {
@@ -105,12 +125,48 @@ class AdminData {
     });
   }
 
+  async createCustomCategory(): Promise<CustomRunnerCategory> {
+    const { customRunnerCategory } = await this.call<{ customRunnerCategory: CustomRunnerCategory }>(
+      "POST",
+      "/admin/custom-runner-categories",
+      { code: this.uniqueCategoryCode(), name: this.uniqueName("Catégorie") },
+    );
+
+    return customRunnerCategory;
+  }
+
+  async createImportRule(raceIds: number[] = [], isActive = false): Promise<PassageImportRuleWithRaceIds> {
+    const { rule } = await this.call<{ rule: PassageImportRuleWithRaceIds }>("POST", "/admin/passage-import-rules", {
+      url: this.uniqueDagUrl(),
+      isActive,
+    });
+
+    await this.call("PATCH", `/admin/passage-import-rules/${rule.id}`, { raceIds });
+
+    return { ...rule, raceIds };
+  }
+
   async cleanUp(): Promise<void> {
+    const { rules } = await this.call<{ rules: PassageImportRuleWithRaceIds[] }>("GET", "/admin/passage-import-rules");
+
+    for (const rule of rules.filter(({ url }) => url.startsWith(this.uniqueDagUrl("")))) {
+      await this.call("DELETE", `/admin/passage-import-rules/${rule.id}`);
+    }
+
     const { runners } = await this.call<{ runners: AdminRunner[] }>("GET", "/admin/runners");
 
     // Deleting a runner also deletes its participations and passages, which makes races deletable
     for (const runner of runners.filter(({ lastname }) => lastname.startsWith(this.uniqueName("")))) {
       await this.call("DELETE", `/admin/runners/${runner.id}`);
+    }
+
+    const { customRunnerCategories } = await this.call<{ customRunnerCategories: CustomRunnerCategory[] }>(
+      "GET",
+      "/admin/custom-runner-categories",
+    );
+
+    for (const category of customRunnerCategories.filter(({ name }) => name.startsWith(this.uniqueName("")))) {
+      await this.call("DELETE", `/admin/custom-runner-categories/${category.id}`);
     }
 
     const { editions } = await this.call<{ editions: AdminEdition[] }>("GET", "/admin/editions");

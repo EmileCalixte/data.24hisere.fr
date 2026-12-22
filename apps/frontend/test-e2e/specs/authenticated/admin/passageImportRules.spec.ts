@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { E2E_PREFIX } from "../../../helpers/adminData";
 import { expectErrorToast } from "../../../helpers/toast";
 
 test("passage import rules list displays rules with their status and races", async ({ page }) => {
   await page.goto("/admin/passage-import-rules");
 
-  const ruleLinks = page.locator('main a[href^="/admin/passage-import-rules/"]:not([href$="/create"])');
+  const ruleLinks = page
+    .locator('main a[href^="/admin/passage-import-rules/"]:not([href$="/create"])')
+    .filter({ hasNotText: E2E_PREFIX });
 
   await expect(ruleLinks).toHaveCount(1);
   await expect(ruleLinks.first()).toHaveAttribute("href", "/admin/passage-import-rules/1");
@@ -42,7 +45,7 @@ test("passage import rule details display the rule form and its races", async ({
 });
 
 test("unknown passage import rule redirects to the rules list", async ({ page }) => {
-  await page.goto("/admin/passage-import-rules/999");
+  await page.goto("/admin/passage-import-rules/999999");
 
   await expect(page).toHaveURL("/admin/passage-import-rules");
   await expectErrorToast(page, "Cette règle d'import de passages n'existe pas.");

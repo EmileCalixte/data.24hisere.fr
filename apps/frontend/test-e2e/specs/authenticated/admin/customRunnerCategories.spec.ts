@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { E2E_PREFIX } from "../../../helpers/adminData";
 import { expectErrorToast } from "../../../helpers/toast";
 
 test("custom categories list displays categories with their runner count", async ({ page }) => {
@@ -7,7 +8,7 @@ test("custom categories list displays categories with their runner count", async
   const categoryRows = page
     .getByRole("main")
     .getByRole("row")
-    .filter({ has: page.getByRole("cell") });
+    .filter({ has: page.getByRole("cell"), hasNotText: E2E_PREFIX });
 
   await expect(categoryRows).toHaveCount(1);
   await expect(categoryRows.first().getByRole("cell")).toHaveText(["HD – Handisport", "1"]);
@@ -64,7 +65,7 @@ test("clicking a custom category runner opens the participation details", async 
 });
 
 test("unknown custom category redirects to the custom categories list", async ({ page }) => {
-  await page.goto("/admin/custom-runner-categories/999");
+  await page.goto("/admin/custom-runner-categories/999999");
 
   await expect(page).toHaveURL("/admin/custom-runner-categories");
   await expectErrorToast(page, "Cette catégorie de coureurs personnalisée n'existe pas.");
