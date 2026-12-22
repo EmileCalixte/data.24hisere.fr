@@ -62,7 +62,7 @@ test("runner not participating in the race redirects to the race", async ({ page
 });
 
 test("participation in an unknown race redirects to the admin home", async ({ page }) => {
-  await page.goto("/admin/races/999/runners/79");
+  await page.goto("/admin/races/999999/runners/79");
 
   await expect(page).toHaveURL("/admin/editions");
   await expectErrorToast(page, "Cette course n'existe pas.");

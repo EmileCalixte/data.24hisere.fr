@@ -1,11 +1,7 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
+import { backendPort, backendUrl, frontendUrl } from "./test-e2e/servers";
 
 const isCI = Boolean(process.env.CI);
-
-const backendPort = 8001;
-const frontendPort = 3001;
-const backendUrl = `http://localhost:${backendPort}`;
-const frontendUrl = `http://localhost:${frontendPort}`;
 
 const htmlReport = ["html", { outputFolder: "./test-e2e/playwright-report", open: "never" }] as const;
 const githubReport = ["github"] as const;
@@ -43,7 +39,7 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         storageState: "./test-e2e/.auth/user.json",
       },
-      dependencies: ["setup"],
+      dependencies: ["setup", "unauthenticated"],
       testMatch: "**/specs/authenticated/**/*.spec.ts",
     },
   ],

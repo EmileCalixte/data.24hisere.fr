@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { E2E_PREFIX } from "../../../helpers/adminData";
 import { expectErrorToast } from "../../../helpers/toast";
 
 test("editions list displays all editions in order with their race and runner counts", async ({ page }) => {
   await page.goto("/admin/editions");
 
-  const editionLinks = page.locator('main a[href^="/admin/editions/"]:not([href$="/create"])');
+  const editionLinks = page
+    .locator('main a[href^="/admin/editions/"]:not([href$="/create"])')
+    .filter({ hasNotText: E2E_PREFIX });
 
   await expect(editionLinks).toHaveCount(9);
   await expect(editionLinks.first()).toContainText("2026 - 8ème édition (Championnats de France)");
@@ -72,7 +75,7 @@ test("edition breadcrumbs link back to the editions list", async ({ page }) => {
 });
 
 test("unknown edition redirects to the editions list", async ({ page }) => {
-  await page.goto("/admin/editions/999");
+  await page.goto("/admin/editions/999999");
 
   await expect(page).toHaveURL("/admin/editions");
   await expectErrorToast(page, "Cette édition n'existe pas.");

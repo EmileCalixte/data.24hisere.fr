@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { E2E_PREFIX } from "../../../helpers/adminData";
 import { expectErrorToast } from "../../../helpers/toast";
 
 function getRaceRow(page: Page, raceName: string, editionName: string): ReturnType<Page["getByRole"]> {
@@ -11,7 +12,7 @@ function getRaceRow(page: Page, raceName: string, editionName: string): ReturnTy
 test("races list displays all races with their settings", async ({ page }) => {
   await page.goto("/admin/races");
 
-  await expect(page.getByRole("main").getByRole("row")).toHaveCount(23);
+  await expect(page.getByRole("main").getByRole("row").filter({ hasNotText: E2E_PREFIX })).toHaveCount(23);
 
   await expect(getRaceRow(page, "6 heures", "2023 - 5ème édition").getByRole("cell")).toHaveText([
     "6 heures",
@@ -130,7 +131,7 @@ test("race breadcrumbs link to its edition", async ({ page }) => {
 });
 
 test("unknown race redirects to the races list", async ({ page }) => {
-  await page.goto("/admin/races/999");
+  await page.goto("/admin/races/999999");
 
   await expect(page).toHaveURL("/admin/races");
   await expectErrorToast(page, "Cette course n'existe pas.");
