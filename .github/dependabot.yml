@@ -36,6 +36,14 @@ updates:
         update-types:
           - "minor"
           - "patch"
+      nestjs_major: # Group major updates of nest dependencies separately, so they do not block minor/patch ones
+        applies-to: version-updates
+        patterns:
+          - "@nestjs/*"
+        exclude-patterns:
+          - "@nestjs/schedule"
+        update-types:
+          - "major"
       nestjs_schedule_cron:
         patterns:
           - "@nestjs/schedule"
