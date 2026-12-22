@@ -7,7 +7,6 @@ import {
   TABLE_PARTICIPANT,
   TABLE_PASSAGE_IMPORT_RULE_RACE,
   TABLE_RACE,
-  TABLE_RUNNER,
 } from "../../../../drizzle/schema";
 import { DrizzleTableColumns } from "../../../types/utils/drizzle";
 import { EntityService } from "../entity.service";
@@ -112,16 +111,8 @@ export class RaceService extends EntityService {
       })
       .from(TABLE_RACE)
       .leftJoin(TABLE_PARTICIPANT, eq(TABLE_PARTICIPANT.raceId, TABLE_RACE.id))
-      .innerJoin(TABLE_RUNNER, eq(TABLE_RUNNER.id, TABLE_PARTICIPANT.runnerId))
       .innerJoin(TABLE_EDITION, eq(TABLE_EDITION.id, TABLE_RACE.editionId))
-      .where(
-        and(
-          eq(TABLE_RACE.id, raceId),
-          eq(TABLE_EDITION.isPublic, true),
-          eq(TABLE_RACE.isPublic, true),
-          eq(TABLE_RUNNER.isPublic, true),
-        ),
-      )
+      .where(and(eq(TABLE_RACE.id, raceId), eq(TABLE_EDITION.isPublic, true), eq(TABLE_RACE.isPublic, true)))
       .groupBy(TABLE_RACE.id);
 
     return this.getUniqueResult(races);
