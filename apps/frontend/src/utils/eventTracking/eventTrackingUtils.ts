@@ -6,6 +6,11 @@ import type {
 } from "../../types/EventTracking";
 
 async function trackEventAsync(eventName: string, eventData = {}): Promise<string | undefined> {
+  // The umami script may not be loaded (blocked by an ad blocker, or not configured in some environments)
+  if (typeof umami === "undefined") {
+    return undefined;
+  }
+
   return await umami.track(eventName, eventData);
 }
 

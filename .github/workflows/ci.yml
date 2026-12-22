@@ -83,7 +83,6 @@ jobs:
       NODE_ENV: production
       TZ: UTC
       LANG: C.UTF-8
-      FRONTEND_URL: http://localhost:3000
       DB_HOST: database
       DB_NAME: live_test
       DB_USERNAME: admin
@@ -111,21 +110,12 @@ jobs:
       - name: Install MariaDB client
         run: apt-get install -y mariadb-client
 
+      # Same script as the local database container, with the dump path adapted to the repository
       - name: Initialize test database
-        run: mysql -h database -u admin -padmin live_test < sql/app/live.sql
-
-      - name: Start backend
-        run: nohup pnpm --filter @live24hisere/backend run start:prod > backend.log 2>&1 < /dev/null &
-
-      - name: Wait for backend
-        run: timeout 60 bash -c 'until (echo > /dev/tcp/localhost/8000) 2>/dev/null; do sleep 2; done'
+        run: sed 's#/docker-entrypoint-initdb.d/#sql/app/#' sql/app/01-test.sql | mysql -h database -u root -proot
 
       - name: Run E2E tests
         run: pnpm test:e2e
-
-      - name: Show backend logs
-        if: ${{ failure() }}
-        run: cat backend.log
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v7
@@ -135,7 +125,6 @@ jobs:
           path: |
             apps/frontend/test-e2e/playwright-report/
             apps/frontend/test-e2e/test-results/
-            backend.log
           retention-days: 7
 
   lint:

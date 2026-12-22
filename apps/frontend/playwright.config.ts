@@ -1,7 +1,7 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
+import { backendPort, backendUrl, frontendUrl } from "./test-e2e/servers";
 
 const isCI = Boolean(process.env.CI);
-const frontendUrl = process.env.FRONTEND_URL ?? "http://localhost:3000";
 
 const htmlReport = ["html", { outputFolder: "./test-e2e/playwright-report", open: "never" }] as const;
 const githubReport = ["github"] as const;
@@ -39,14 +39,40 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         storageState: "./test-e2e/.auth/user.json",
       },
-      dependencies: ["setup"],
+      dependencies: ["setup", "unauthenticated"],
       testMatch: "**/specs/authenticated/**/*.spec.ts",
     },
+    {
+      name: "globalSettings",
+      use: {
+        ...devices["Desktop Chrome"],
+        storageState: "./test-e2e/.auth/user.json",
+      },
+      dependencies: ["authenticated"],
+      testMatch: "**/specs/globalSettings/**/*.spec.ts",
+      workers: 1,
+    },
   ],
-  webServer: {
-    command: isCI ? "pnpm run preview" : "pnpm run dev",
-    url: frontendUrl,
-    reuseExistingServer: !isCI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      name: "Backend",
+      command: `pnpm --filter @live24hisere/backend run ${isCI ? "start:prod" : "start:e2e"}`,
+      url: `${backendUrl}/app-data`,
+      env: {
+        NODE_ENV: "test",
+        PORT: String(backendPort),
+        FRONTEND_URL: frontendUrl,
+      },
+      reuseExistingServer: !isCI,
+      stdout: "pipe",
+      timeout: 120_000,
+    },
+    {
+      name: "Frontend",
+      command: isCI ? "pnpm run preview:e2e" : "pnpm run dev:e2e",
+      url: frontendUrl,
+      reuseExistingServer: !isCI,
+      timeout: 120_000,
+    },
+  ],
 });

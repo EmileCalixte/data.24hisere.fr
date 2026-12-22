@@ -3,6 +3,7 @@ import { NestFactory } from "@nestjs/core";
 import { useContainer } from "class-validator";
 import { AppModule } from "./app.module";
 import { NODE_ENV_DEVELOPMENT } from "./constants/env.constants";
+import { EnvService } from "./services/env.service";
 import { setupSwagger } from "./swagger";
 
 /**
@@ -30,7 +31,8 @@ async function bootstrap(): Promise<void> {
 
   setupSwagger(app);
 
-  await app.listen(8000);
+  await app.init();
+  await app.listen(Number(app.get(EnvService).get("PORT")));
 }
 
 void bootstrap();

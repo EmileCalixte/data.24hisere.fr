@@ -37,7 +37,8 @@ export class RunnerService extends EntityService {
       })
       .from(TABLE_RUNNER)
       .leftJoin(TABLE_PARTICIPANT, eq(TABLE_PARTICIPANT.runnerId, TABLE_RUNNER.id))
-      .where(and(eq(TABLE_RUNNER.id, runnerId), eq(TABLE_RUNNER.isPublic, true)));
+      .where(and(eq(TABLE_RUNNER.id, runnerId), eq(TABLE_RUNNER.isPublic, true)))
+      .groupBy(TABLE_RUNNER.id);
 
     return this.getUniqueResult(runners);
   }
@@ -50,7 +51,8 @@ export class RunnerService extends EntityService {
       })
       .from(TABLE_RUNNER)
       .leftJoin(TABLE_PARTICIPANT, eq(TABLE_PARTICIPANT.runnerId, TABLE_RUNNER.id))
-      .where(eq(TABLE_RUNNER.id, runnerId));
+      .where(eq(TABLE_RUNNER.id, runnerId))
+      .groupBy(TABLE_RUNNER.id);
 
     return this.getUniqueResult(runners);
   }
