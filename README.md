@@ -121,7 +121,9 @@ Ou lancer l'UI Playwright :
 pnpm test:e2e:ui
 ```
 
-Les tests `authenticated` modifient des données visibles sur les pages publiques : ils ne démarrent qu'une fois tous les tests `unauthenticated` réussis. Pour lancer seulement certains tests `authenticated` :
+Les tests `authenticated` modifient des données visibles sur les pages publiques : ils ne démarrent qu'une fois tous les tests `unauthenticated` réussis. Les tests `globalSettings` modifient des réglages qui affectent toute l'application : ils s'exécutent un par un, après tous les autres.
+
+Pour lancer seulement certains tests `authenticated` ou `globalSettings` :
 
 ```sh
 # Enregistrer la session admin (à relancer quand elle a expiré)

@@ -1,4 +1,3 @@
-import { type APIRequestContext, test as base } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import type {
   AdminEdition,
@@ -8,7 +7,7 @@ import type {
   Participant,
   PassageImportRuleWithRaceIds,
 } from "@live24hisere/core/types";
-import { backendUrl } from "../servers";
+import { type AdminApi, test as base } from "./adminApi";
 
 /**
  * Included in the names of all editions, runners (lastname) and custom categories, and in the URLs of all passage import
@@ -50,10 +49,7 @@ const DEFAULT_RACE_DATA: RaceData = {
 class AdminData {
   private readonly testId = randomUUID().slice(0, 8);
 
-  constructor(
-    private readonly request: APIRequestContext,
-    private readonly accessToken: string,
-  ) {}
+  constructor(private readonly api: AdminApi) {}
 
   uniqueName(label: string): string {
     return `${E2E_PREFIX} ${this.testId} ${label}`;
@@ -71,13 +67,13 @@ class AdminData {
   }
 
   async createEdition(name = this.uniqueName("Edition"), isPublic = false): Promise<AdminEdition> {
-    const { edition } = await this.call<{ edition: AdminEdition }>("POST", "/admin/editions", { name, isPublic });
+    const { edition } = await this.api.call<{ edition: AdminEdition }>("POST", "/admin/editions", { name, isPublic });
 
     return edition;
   }
 
   async createRace(editionId: number, data: Partial<RaceData> = {}): Promise<AdminRace> {
-    const { race } = await this.call<{ race: AdminRace }>("POST", "/admin/races", {
+    const { race } = await this.api.call<{ race: AdminRace }>("POST", "/admin/races", {
       ...DEFAULT_RACE_DATA,
       ...data,
       editionId,
@@ -87,7 +83,7 @@ class AdminData {
   }
 
   async createRunner(data: Partial<RunnerData> = {}): Promise<AdminRunner> {
-    const { runner } = await this.call<{ runner: AdminRunner }>("POST", "/admin/runners", {
+    const { runner } = await this.api.call<{ runner: AdminRunner }>("POST", "/admin/runners", {
       ...DEFAULT_RUNNER_DATA,
       ...data,
       lastname: this.uniqueName("Coureur"),
@@ -102,7 +98,7 @@ class AdminData {
     bibNumber: number,
     data: Partial<ParticipantData> = {},
   ): Promise<void> {
-    await this.call("POST", `/admin/races/${raceId}/runners`, {
+    await this.api.call("POST", `/admin/races/${raceId}/runners`, {
       customCategoryId: null,
       stopped: false,
       finalDistance: "0",
@@ -116,7 +112,7 @@ class AdminData {
    * @param raceTime The race time of the passage, in seconds
    */
   async createPassage(race: AdminRace, runnerId: number, raceTime: number, comment?: string): Promise<void> {
-    await this.call("POST", "/admin/passages", {
+    await this.api.call("POST", "/admin/passages", {
       raceId: race.id,
       runnerId,
       isHidden: false,
@@ -126,7 +122,7 @@ class AdminData {
   }
 
   async createCustomCategory(): Promise<CustomRunnerCategory> {
-    const { customRunnerCategory } = await this.call<{ customRunnerCategory: CustomRunnerCategory }>(
+    const { customRunnerCategory } = await this.api.call<{ customRunnerCategory: CustomRunnerCategory }>(
       "POST",
       "/admin/custom-runner-categories",
       { code: this.uniqueCategoryCode(), name: this.uniqueName("Catégorie") },
@@ -136,76 +132,62 @@ class AdminData {
   }
 
   async createImportRule(raceIds: number[] = [], isActive = false): Promise<PassageImportRuleWithRaceIds> {
-    const { rule } = await this.call<{ rule: PassageImportRuleWithRaceIds }>("POST", "/admin/passage-import-rules", {
-      url: this.uniqueDagUrl(),
-      isActive,
-    });
+    const { rule } = await this.api.call<{ rule: PassageImportRuleWithRaceIds }>(
+      "POST",
+      "/admin/passage-import-rules",
+      {
+        url: this.uniqueDagUrl(),
+        isActive,
+      },
+    );
 
-    await this.call("PATCH", `/admin/passage-import-rules/${rule.id}`, { raceIds });
+    await this.api.call("PATCH", `/admin/passage-import-rules/${rule.id}`, { raceIds });
 
     return { ...rule, raceIds };
   }
 
   async cleanUp(): Promise<void> {
-    const { rules } = await this.call<{ rules: PassageImportRuleWithRaceIds[] }>("GET", "/admin/passage-import-rules");
+    const { rules } = await this.api.call<{ rules: PassageImportRuleWithRaceIds[] }>(
+      "GET",
+      "/admin/passage-import-rules",
+    );
 
     for (const rule of rules.filter(({ url }) => url.startsWith(this.uniqueDagUrl("")))) {
-      await this.call("DELETE", `/admin/passage-import-rules/${rule.id}`);
+      await this.api.call("DELETE", `/admin/passage-import-rules/${rule.id}`);
     }
 
-    const { runners } = await this.call<{ runners: AdminRunner[] }>("GET", "/admin/runners");
+    const { runners } = await this.api.call<{ runners: AdminRunner[] }>("GET", "/admin/runners");
 
     // Deleting a runner also deletes its participations and passages, which makes races deletable
     for (const runner of runners.filter(({ lastname }) => lastname.startsWith(this.uniqueName("")))) {
-      await this.call("DELETE", `/admin/runners/${runner.id}`);
+      await this.api.call("DELETE", `/admin/runners/${runner.id}`);
     }
 
-    const { customRunnerCategories } = await this.call<{ customRunnerCategories: CustomRunnerCategory[] }>(
+    const { customRunnerCategories } = await this.api.call<{ customRunnerCategories: CustomRunnerCategory[] }>(
       "GET",
       "/admin/custom-runner-categories",
     );
 
     for (const category of customRunnerCategories.filter(({ name }) => name.startsWith(this.uniqueName("")))) {
-      await this.call("DELETE", `/admin/custom-runner-categories/${category.id}`);
+      await this.api.call("DELETE", `/admin/custom-runner-categories/${category.id}`);
     }
 
-    const { editions } = await this.call<{ editions: AdminEdition[] }>("GET", "/admin/editions");
-    const { races } = await this.call<{ races: AdminRace[] }>("GET", "/admin/races");
+    const { editions } = await this.api.call<{ editions: AdminEdition[] }>("GET", "/admin/editions");
+    const { races } = await this.api.call<{ races: AdminRace[] }>("GET", "/admin/races");
 
     for (const edition of editions.filter(({ name }) => name.startsWith(this.uniqueName("")))) {
       for (const race of races.filter(({ editionId }) => editionId === edition.id)) {
-        await this.call("DELETE", `/admin/races/${race.id}`);
+        await this.api.call("DELETE", `/admin/races/${race.id}`);
       }
 
-      await this.call("DELETE", `/admin/editions/${edition.id}`);
+      await this.api.call("DELETE", `/admin/editions/${edition.id}`);
     }
-  }
-
-  private async call<TResponse>(method: string, path: string, data?: object): Promise<TResponse> {
-    const response = await this.request.fetch(`${backendUrl}${path}`, {
-      method,
-      data,
-      headers: { Authorization: this.accessToken },
-    });
-
-    if (!response.ok()) {
-      throw new Error(`${method} ${path} failed with status ${response.status()}: ${await response.text()}`);
-    }
-
-    return (response.status() === 204 ? undefined : await response.json()) as TResponse;
   }
 }
 
 export const test = base.extend<{ adminData: AdminData }>({
-  adminData: async ({ context, request }, provide) => {
-    const { origins } = await context.storageState();
-    const accessToken = origins.flatMap((origin) => origin.localStorage).find(({ name }) => name === "accessToken");
-
-    if (!accessToken) {
-      throw new Error("No access token found, adminData can only be used in authenticated tests");
-    }
-
-    const adminData = new AdminData(request, accessToken.value);
+  adminData: async ({ adminApi }, provide) => {
+    const adminData = new AdminData(adminApi);
 
     await provide(adminData);
 

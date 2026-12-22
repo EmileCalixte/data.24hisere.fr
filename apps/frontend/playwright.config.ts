@@ -42,6 +42,16 @@ export default defineConfig({
       dependencies: ["setup", "unauthenticated"],
       testMatch: "**/specs/authenticated/**/*.spec.ts",
     },
+    {
+      name: "globalSettings",
+      use: {
+        ...devices["Desktop Chrome"],
+        storageState: "./test-e2e/.auth/user.json",
+      },
+      dependencies: ["authenticated"],
+      testMatch: "**/specs/globalSettings/**/*.spec.ts",
+      workers: 1,
+    },
   ],
   webServer: [
     {
