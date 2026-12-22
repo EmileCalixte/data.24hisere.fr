@@ -199,14 +199,11 @@ export default function PassageImportRuleDetailsAdminView(): React.ReactElement 
                             <Button
                               size="sm"
                               color="red"
-                              icon={
-                                <FontAwesomeIcon
-                                  icon={faMinus}
-                                  onClick={() => {
-                                    removeRace(raceId);
-                                  }}
-                                />
-                              }
+                              icon={<FontAwesomeIcon icon={faMinus} />}
+                              aria-label={`Retirer la course ${allRaceOptions.find((option) => option.value === raceId)?.label}`}
+                              onClick={() => {
+                                removeRace(raceId);
+                              }}
                             />
                           </td>
                         </tr>
