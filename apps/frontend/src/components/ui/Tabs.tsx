@@ -36,8 +36,8 @@ export const Tab = React.forwardRef<
   <Primitive.Tab
     className={cn(
       "z-1 rounded-sm px-2 py-0.5 transition",
-      "data-selected:text-app-green-900 dark:data-selected:text-app-green-100",
-      "not-data-selected:cursor-pointer not-data-selected:hover:text-app-green-800 dark:not-data-selected:hover:text-app-green-100/80",
+      "data-active:text-app-green-900 dark:data-active:text-app-green-100",
+      "not-data-active:cursor-pointer not-data-active:hover:text-app-green-800 dark:not-data-active:hover:text-app-green-100/80",
       className,
     )}
     {...props}
