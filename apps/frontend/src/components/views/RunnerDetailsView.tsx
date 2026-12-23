@@ -157,10 +157,14 @@ export default function RunnerDetailsView(): React.ReactElement {
 
   // Set default tab (we don't use nuqs `withDefault` because we always want the tab to be displayed in params)
   React.useEffect(() => {
+    if (!selectedRunner) {
+      return;
+    }
+
     if (!arrayUtils.inArray(selectedTab, availableTabIds)) {
       void setSelectedTab(TAB_ID_STATS);
     }
-  }, [availableTabIds, selectedTab, setSelectedTab]);
+  }, [availableTabIds, selectedRunner, selectedTab, setSelectedTab]);
 
   // Redirect to runner-details without selected runner if selected runner ID is unknown
   React.useEffect(() => {

@@ -11,6 +11,8 @@ test("no runner selected by default", async ({ page }) => {
   await expect(runnerSelect.locator("option").nth(1)).toHaveText("ADAM Claudien");
   await expect(runnerSelect.locator("option").nth(2)).toHaveText("ADAM Fulgence");
   await expect(runnerSelect.locator("option").nth(3)).toHaveText("ALAIMO Spartaco");
+
+  await expect(page).toHaveURL(/\/runner-details$/);
 });
 
 test("selecting a runner opens their details", async ({ page }) => {
