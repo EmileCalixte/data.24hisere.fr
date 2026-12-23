@@ -71,6 +71,23 @@ test("runner with several races can switch race", async ({ page }) => {
   await expect(page.getByText("Dossard n° 29")).toBeVisible();
 });
 
+test("going back to the previous runner restores the selected race", async ({ page }) => {
+  await page.goto("/runner-details/79?race=17&tab=split");
+  await expect(page.getByText("Dossard n° 29")).toBeVisible();
+
+  await page.getByLabel(/^Coureur/).selectOption({ label: "PHILIPPE Césaire" });
+
+  await expect(page).toHaveURL(/\/runner-details\/582\?/);
+  await expectSearchParams(page, { race: "21", tab: "split" });
+  await expect(page.getByRole("heading", { level: 2, name: /PHILIPPE Césaire/ })).toBeVisible();
+
+  await page.goBack();
+
+  await expect(page).toHaveURL(/\/runner-details\/79\?/);
+  await expect(page.getByText("Dossard n° 29")).toBeVisible();
+  await expectSearchParams(page, { race: "17", tab: "split" });
+});
+
 test("basic ranking race shows stats without tabs nor lap details", async ({ page }) => {
   await page.goto("/runner-details/79?race=1&tab=split");
 
