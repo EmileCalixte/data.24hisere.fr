@@ -241,11 +241,11 @@ importers:
         specifier: ^4.3.1
         version: 4.3.1(vite@8.4.4(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.21.0)(yaml@2.9.1))
       chart.js:
-        specifier: ^4.6.3
-        version: 4.6.3
+        specifier: ^4.6.4
+        version: 4.6.4
       chartjs-plugin-datalabels:
         specifier: ^2.2.0
-        version: 2.2.0(chart.js@4.6.3)
+        version: 2.2.0(chart.js@4.6.4)
       dompurify:
         specifier: ^3.5.1
         version: 3.5.1
@@ -260,7 +260,7 @@ importers:
         version: 19.3.1
       react-chartjs-2:
         specifier: ^6.0.2
-        version: 6.0.2(chart.js@4.6.3)(react@19.3.1)
+        version: 6.0.2(chart.js@4.6.4)(react@19.3.1)
       react-dom:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
@@ -3166,8 +3166,8 @@ packages:
   chardet@2.2.1:
     resolution: {integrity: sha512-ItKNBi/dUYcWB6Ys3btYdzcHppP95pi73S10dz3IZeDiGb4Y/Lld1ZcUX0zDCRuSSvbCKc93hnll0KVv331zGA==}
 
-  chart.js@4.6.3:
-    resolution: {integrity: sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==}
+  chart.js@4.6.4:
+    resolution: {integrity: sha512-gY/VvLgTTN1lLn3CPDjkaNp3SGj8rYbE0mQy3DAGJO4Gi8wyRz3045j8srUntjZpJCwErHBJ/bww1X9OGnZdAQ==}
     engines: {pnpm: '>=12'}
 
   chartjs-plugin-datalabels@2.2.0:
@@ -9036,13 +9036,13 @@ snapshots:
 
   chardet@2.2.1: {}
 
-  chart.js@4.6.3:
+  chart.js@4.6.4:
     dependencies:
       '@kurkle/color': 0.6.6
 
-  chartjs-plugin-datalabels@2.2.0(chart.js@4.6.3):
+  chartjs-plugin-datalabels@2.2.0(chart.js@4.6.4):
     dependencies:
-      chart.js: 4.6.3
+      chart.js: 4.6.4
 
   chokidar@4.0.3:
     dependencies:
@@ -11531,9 +11531,9 @@ snapshots:
       iconv-lite: 0.7.3
       unpipe: 1.0.0
 
-  react-chartjs-2@6.0.2(chart.js@4.6.3)(react@19.3.1):
+  react-chartjs-2@6.0.2(chart.js@4.6.4)(react@19.3.1):
     dependencies:
-      chart.js: 4.6.3
+      chart.js: 4.6.4
       react: 19.3.1
 
   react-dom@19.3.1(react@19.3.1):
