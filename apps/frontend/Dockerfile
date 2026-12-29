@@ -13,13 +13,28 @@ RUN corepack enable
 ENV CI=true
 WORKDIR /app
 
-# ---- deps: install the frontend + its workspace dependencies ----
-FROM base AS deps
+# ---- manifests: package manifests of the whole workspace ----
+FROM base AS manifests
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/backend/package.json apps/backend/package.json
 COPY apps/frontend/package.json apps/frontend/package.json
 COPY packages/core/package.json packages/core/package.json
 COPY packages/utils/package.json packages/utils/package.json
+
+# ---- licenses: third-party list displayed on the /about page ----
+# The list must cover the whole monorepo (backend included), and `licenses ls`
+# fails on workspace projects that aren't installed, hence this full install,
+# kept apart from the image's actual build. Packages are only listed, never
+# run, so their install scripts are skipped. `licenses ls` reads package
+# metadata from the pnpm store, so it must run with the store cache mounted.
+FROM manifests AS licenses
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
+    pnpm install --frozen-lockfile --ignore-scripts \
+    && mkdir -p apps/frontend/src/assets \
+    && pnpm export-licenses
+
+# ---- deps: install the frontend + its workspace dependencies ----
+FROM manifests AS deps
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
     pnpm install --frozen-lockfile --filter=@live24hisere/frontend...
 
@@ -38,16 +53,9 @@ COPY packages/core packages/core
 COPY packages/utils packages/utils
 COPY apps/frontend apps/frontend
 
-# Same as the root `pnpm build` script, scoped to the frontend (the root
-# script scans every workspace project, which would error here since
-# apps/backend was never installed in this image), then type-checks and
-# builds. `licenses ls` reads package metadata from the pnpm store, so it
-# needs the same cache mount as the `deps` stage's install - a cache mount
-# isn't part of the image, it's only attached to the RUN step(s) that
-# declare it.
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
-    pnpm licenses ls --json --filter=@live24hisere/frontend... > apps/frontend/src/assets/licenses.json \
-    && pnpm --filter=@live24hisere/frontend... run build
+COPY --from=licenses /app/apps/frontend/src/assets/licenses.json apps/frontend/src/assets/licenses.json
+
+RUN pnpm --filter=@live24hisere/frontend... run build
 
 # ---- runtime: static files served by nginx ----
 FROM nginx:1.29-alpine AS runtime
