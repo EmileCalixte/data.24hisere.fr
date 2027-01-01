@@ -57,7 +57,7 @@
     "@nestjs/cli": "^12.1.0",
     "@nestjs/schematics": "^12.1.0",
     "@nestjs/testing": "^12.7.6",
-    "@swc/core": "^1.16.30",
+    "@swc/core": "^1.16.32",
     "@types/express": "^5.0.6",
     "@types/node": "22.20.8",
     "@types/supertest": "^7.2.1",
